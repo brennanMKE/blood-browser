@@ -19,3 +19,7 @@ bench/color-animation/sample-*.png
 bench/color-animation/node_modules/
 
 bench/color-animation/react-bundle.js
+
+# Whose keys sign the Mac app: packaging/mac/signing.env.example
+packaging/mac/signing.env
+*.p8

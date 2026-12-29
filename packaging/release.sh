@@ -29,13 +29,7 @@ for pair; do
     esac
     names="$names $file"
 done
-{
-    cat "$here/LICENSE" "$here/THIRD-PARTY.md"
-    for file in UNICODE-LICENSE.txt pkg/fonts/OFL.txt pkg/avif/NOTICE pkg/webcrypto/LICENSE packaging/blood-notices.md; do
-        printf '\n\n======== %s ========\n\n' "$file"
-        cat "$here/$file"
-    done
-} >"$out/NOTICES.txt"
+"$here/packaging/notices.sh" >"$out/NOTICES.txt"
 cp "$here/install.sh" "$out/install.sh"
 cp "$here/install.ps1" "$out/install.ps1"
 if command -v sha256sum >/dev/null; then sum=sha256sum; else sum='shasum -a 256'; fi

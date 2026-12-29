@@ -15,6 +15,7 @@
 - `npm/`: the npm packages (`pack.mjs`, never publishes) and their container tests (`test/test.sh`).
 - `docker/`: the image `ghcr.io/context-dot-dev/blood-browser` from built programs: `build.sh`, `test.sh`.
 - `mcp/` and `claude-plugin/`: `server.json` for the MCP registry, Cursor and VS Code install links, a Claude Code plugin.
+- `mac/`: the Mac app in a signed and notarized `.dmg` ([how to make it](MAC.md#the-app-dmg)). `notices.sh` prints the licences.
 - [MAC.md](MAC.md): the Mac program's signature, notarization, and building it on a Mac by hand.
 - Manual **Programs**, **Release archive** and **Docker image** runs build or test only.
   A manual **MCP registry** run retries the latest release using its tagged manifest.

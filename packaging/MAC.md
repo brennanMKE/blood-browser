@@ -29,18 +29,41 @@ first launch of a browser-downloaded copy checks online; a `.pkg` or `.dmg` arou
 also requires the hardened runtime. The program writes no executable memory (no JIT) and loads no libraries
 of its own, so it should need no entitlements; check the first notarized build with the smoke tests.
 
-When there is a certificate, the signing step becomes (with the certificate imported into a keychain on the runner
-from a repository secret, and an App Store Connect API key for `notarytool`):
+The app below is signed and notarized this way. The bare program in a release is still signed ad hoc, so npm, the
+shell installer and Docker are unaffected, and only browser downloads of the bare file need the `xattr` line.
+
+## The app (.dmg)
+
+`mac/package.sh` makes `Blood-Browser-VERSION.dmg` with **Blood Browser.app** ([source](../apps/mac)), a browser with a
+window: address bar, tabs, back and forward, links, forms, scrolling and zoom. The finished `blood-browser` program is
+inside it. The app starts it with `--remote-debugging-pipe`, so no port is open, shows its screencast and sends it the
+mouse and keys ([protocol](../docs/CDP.md)). Cookies are in `~/Library/Application Support/Blood Browser`.
+**Help > Save Debug Report…** saves a picture of the page and its errors for a bug report. Missing: passkeys, downloads, sound and video controls, find in page, printing, bookmarks, and VoiceOver support for page contents.
+The engine is pre-alpha and its TLS is unaudited: not for banking or important logins.
 
 ```sh
-codesign --force --options runtime --timestamp --sign "Developer ID Application: Context.dev (TEAMID)" \
-  --identifier dev.context.blood-browser blood-browser
-ditto -c -k --keepParent blood-browser blood-browser.zip
-xcrun notarytool submit blood-browser.zip --key AuthKey.p8 --key-id KEYID --issuer ISSUER --wait
+packaging/mac/package.sh                            # newest release tag, no keys: to try on this Mac
+packaging/mac/package.sh --ref v0.1.12 --sign sign  # your Developer ID, nothing uploaded
+packaging/mac/package.sh --program out/mac/blood-browser-0.1.12 --sign notarize   # for other people
+apps/mac/test/test.sh out/mac/blood-browser-0.1.12  # real clicks, keys and scrolling in the app's window
 ```
 
-Until then npm, the installer and Docker are unaffected, and only browser downloads of the bare file need
-the `xattr` line. That's why the docs point Mac users at `npx` or the installer, not a download link.
+It builds a release tag because a checkout of `main` reports an old version. Files go to `out/mac`. `--sign notarize`
+uploads the disk image to Apple, waits, staples the ticket, and asks Gatekeeper about the image and the app.
+
+Whose keys it uses is configuration, not source. Copy `mac/signing.env.example` to `mac/signing.env`, which git
+ignores, and fill in:
+
+| Variable | What |
+|---|---|
+| `MAC_SIGN_IDENTITY` | the Developer ID Application certificate's name in the Keychain |
+| `MAC_NOTARY_KEY`, `MAC_NOTARY_KEY_ID`, `MAC_NOTARY_ISSUER` | an App Store Connect API key: the path of its `.p8`, and its IDs |
+| `MAC_NOTARY_PROFILE` | instead of the key: a `notarytool store-credentials` profile |
+| `MAC_BUNDLE_ID` | optional: the app's identifier |
+
+The environment wins over the file, and `MAC_SIGNING_ENV` names another file. Needs Node and the
+[build prerequisites](README.md#building). The icon comes from `mac/icon.svg`. The release workflows don't make the
+disk image yet.
 
 ## If the macos-15 runner can't build it
 
