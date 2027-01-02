@@ -81,7 +81,7 @@ out=$(cd "$out" && pwd)
 # --- Program ---
 if test -z "$program"; then
     # A checkout of main says an old version; only a tag has a right one to stamp (packaging/version.mjs).
-    test -n "$ref" || ref=$(git -C "$root" tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+    test -n "$ref" || ref=$(git -C "$root" tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)
     [[ $ref =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "expected a vX.Y.Z tag, got '$ref'"
     step "Building $ref (5 to 15 minutes)"
     git -C "$root" worktree add --quiet --detach "$work/tree" "refs/tags/$ref"
